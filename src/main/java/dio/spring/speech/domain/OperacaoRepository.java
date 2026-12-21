@@ -6,4 +6,6 @@ public interface OperacaoRepository {
     Operacao save(Operacao operacao);
 
     List<Operacao> findAllByTipo(Tipo tipo);
+
+    List<Operacao> findAllByCategoria(Categoria categoria);
 }
