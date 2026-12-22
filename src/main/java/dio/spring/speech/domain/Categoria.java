@@ -27,6 +27,6 @@ public sealed interface Categoria {
                 .flatMap(Arrays::stream)
                 .filter(categoria -> categoria.name().equals(nome))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Categoria inexistente: " + nome));
+                .orElseThrow(() -> new RegraDeNegocioException("Categoria inexistente: " + nome));
     }
 }

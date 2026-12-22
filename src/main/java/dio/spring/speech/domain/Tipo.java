@@ -20,7 +20,7 @@ public enum Tipo {
         return Arrays.stream(classeCategoria.getEnumConstants())
                 .filter(c -> c.name().equals(nome))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Categoria " + nome + " não pertence ao tipo " + this));
+                .orElseThrow(() -> new RegraDeNegocioException(
+                        nome + " não é categoria de " + this));
     }
 }

@@ -24,11 +24,11 @@ public class Operacao {
                 .setScale(2, RoundingMode.HALF_EVEN);
 
         if (!tipo.eDoTipo(categoria)) {
-            throw new IllegalArgumentException(
-                    "Categoria " + categoria.name() + " não pertence ao tipo " + tipo);
+            throw new RegraDeNegocioException(
+                    categoria.name() + " não é categoria de " + tipo);
         }
         if (this.valor.signum() <= 0) {
-            throw new IllegalArgumentException("valor deve ser maior que zero");
+            throw new RegraDeNegocioException("Valor deve ser maior que zero");
         }
     }
 

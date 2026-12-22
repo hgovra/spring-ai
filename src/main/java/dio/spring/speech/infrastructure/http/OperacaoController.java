@@ -7,6 +7,7 @@ import dio.spring.speech.application.PersistirOperacaoUseCase;
 import dio.spring.speech.application.input.PersistirOperacaoInput;
 import dio.spring.speech.application.output.OperacaoOutput;
 import dio.spring.speech.domain.Categoria;
+import dio.spring.speech.domain.RegraDeNegocioException;
 import dio.spring.speech.domain.Tipo;
 import dio.spring.speech.infrastructure.http.request.OperacaoRequest;
 import dio.spring.speech.infrastructure.http.response.OperacaoResponse;
@@ -62,7 +63,7 @@ public class OperacaoController {
         if (categoria != null) {
             Categoria cat = Categoria.porNome(categoria);
             if (tipo != null && !tipo.eDoTipo(cat)) {
-                throw new IllegalArgumentException(categoria + " não é categoria válida para " + tipo);
+                throw new RegraDeNegocioException(categoria + " não é categoria válida para " + tipo);
             }
             outputs = listarOperacoesPorCategoriaUseCase.executar(cat);
         } else if (tipo != null) {
