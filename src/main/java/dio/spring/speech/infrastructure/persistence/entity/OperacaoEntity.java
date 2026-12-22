@@ -34,7 +34,7 @@ public class OperacaoEntity {
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal valor;
 
-    public static OperacaoEntity deDominio(Operacao operacao) {
+    public static OperacaoEntity de(Operacao operacao) {
         return new OperacaoEntity(
                 operacao.getId(),
                 operacao.getTipo(),
@@ -44,7 +44,7 @@ public class OperacaoEntity {
         );
     }
 
-    public static Operacao paraDominio(OperacaoEntity entidade) {
+    public static Operacao para(OperacaoEntity entidade) {
         return Operacao.reconstituir(
                 entidade.getId(),
                 entidade.getTipo(),

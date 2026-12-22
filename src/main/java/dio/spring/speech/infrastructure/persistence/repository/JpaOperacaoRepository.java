@@ -19,21 +19,28 @@ public class JpaOperacaoRepository implements OperacaoRepository {
 
     @Override
     public Operacao save(Operacao operacao) {
-        var entidade = OperacaoEntity.deDominio(operacao);
-        return OperacaoEntity.paraDominio(repository.save(entidade));
+        var entidade = OperacaoEntity.de(operacao);
+        return OperacaoEntity.para(repository.save(entidade));
+    }
+
+    @Override
+    public List<Operacao> findAll() {
+        return repository.findAll().stream()
+                .map(OperacaoEntity::para)
+                .toList();
     }
 
     @Override
     public List<Operacao> findAllByTipo(Tipo tipo) {
         return repository.findAllByTipo(tipo).stream()
-                .map(OperacaoEntity::paraDominio)
+                .map(OperacaoEntity::para)
                 .toList();
     }
 
     @Override
     public List<Operacao> findAllByCategoria(Categoria categoria) {
         return repository.findAllByCategoria(categoria.name()).stream()
-                .map(OperacaoEntity::paraDominio)
+                .map(OperacaoEntity::para)
                 .toList();
     }
 }

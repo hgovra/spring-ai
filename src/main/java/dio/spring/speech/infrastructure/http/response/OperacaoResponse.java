@@ -1,6 +1,6 @@
 package dio.spring.speech.infrastructure.http.response;
 
-import dio.spring.speech.domain.Operacao;
+import dio.spring.speech.application.output.OperacaoOutput;
 import dio.spring.speech.domain.Tipo;
 
 import java.math.BigDecimal;
@@ -13,13 +13,13 @@ public record OperacaoResponse(
         String descricao,
         BigDecimal valor
 ) {
-    public static OperacaoResponse de(Operacao operacao) {
+    public static OperacaoResponse de(OperacaoOutput output) {
         return new OperacaoResponse(
-                operacao.getId(),
-                operacao.getTipo(),
-                operacao.getCategoria().name(),
-                operacao.getDescricao(),
-                operacao.getValor()
+                output.id(),
+                output.tipo(),
+                output.categoria(),
+                output.descricao(),
+                output.valor()
         );
     }
 }
