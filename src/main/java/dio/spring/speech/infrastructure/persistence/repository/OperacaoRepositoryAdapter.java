@@ -8,12 +8,14 @@ import dio.spring.speech.infrastructure.persistence.entity.OperacaoEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Repository
-public class JpaOperacaoRepository implements OperacaoRepository {
+public class OperacaoRepositoryAdapter implements OperacaoRepository {
     private final OperacaoEntityRepository repository;
 
-    public JpaOperacaoRepository(OperacaoEntityRepository repository) {
+    public OperacaoRepositoryAdapter(OperacaoEntityRepository repository) {
         this.repository = repository;
     }
 
@@ -21,6 +23,11 @@ public class JpaOperacaoRepository implements OperacaoRepository {
     public Operacao save(Operacao operacao) {
         var entidade = OperacaoEntity.de(operacao);
         return OperacaoEntity.para(repository.save(entidade));
+    }
+
+    @Override
+    public Optional<Operacao> findById(UUID id) {
+        return repository.findById(id).map(OperacaoEntity::para);
     }
 
     @Override

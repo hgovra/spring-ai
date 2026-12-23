@@ -1,5 +1,6 @@
 package dio.spring.speech.infrastructure.http;
 
+import dio.spring.speech.domain.OperacaoNaoEncontradaException;
 import dio.spring.speech.domain.RegraDeNegocioException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,11 +23,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
+    @ExceptionHandler(OperacaoNaoEncontradaException.class)
+    public ProblemDetail tratarNaoEncontrada(OperacaoNaoEncontradaException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     public ProblemDetail tratarErroServidor(Exception e) {
         logger.error("Erro inesperado", e);
         return ProblemDetail.forStatusAndDetail(
-                HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu um erro inesperado");
+                HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu um erro inesperado.");
     }
 
     @Override
@@ -37,7 +43,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .map(erro -> new CampoInvalido(erro.getField(), erro.getDefaultMessage()))
                 .toList();
 
-        ProblemDetail problema = ProblemDetail.forStatusAndDetail(status, "Há campos inválidos na requisição");
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(status, "Há campos inválidos na requisição.");
         problema.setProperty("campos", campos);
 
         return handleExceptionInternal(e, problema, headers, status, request);
