@@ -1,6 +1,7 @@
 package dio.spring.speech.domain;
 
 import java.util.Arrays;
+import java.util.List;
 
 public enum Tipo {
     SAIDA(Saida.class),
@@ -22,5 +23,11 @@ public enum Tipo {
                 .findFirst()
                 .orElseThrow(() -> new RegraDeNegocioException(
                         nome + " não é categoria de " + this));
+    }
+
+    public List<String> nomesDasCategorias() {
+        return Arrays.stream(classeCategoria.getEnumConstants())
+                .map(Categoria::name)
+                .toList();
     }
 }

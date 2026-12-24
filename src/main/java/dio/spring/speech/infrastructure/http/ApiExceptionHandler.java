@@ -2,6 +2,7 @@ package dio.spring.speech.infrastructure.http;
 
 import dio.spring.speech.domain.OperacaoNaoEncontradaException;
 import dio.spring.speech.domain.RegraDeNegocioException;
+import dio.spring.speech.infrastructure.ai.ServicoIaIndisponivelException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -33,6 +34,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         logger.error("Erro inesperado", e);
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu um erro inesperado.");
+    }
+
+    @ExceptionHandler(ServicoIaIndisponivelException.class)
+    public ProblemDetail tratarFalhaIa(ServicoIaIndisponivelException e) {
+        logger.error("Falha na chamada à OpenAI", e);
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "O serviço de IA está indisponível. Tente novamente mais tarde.");
     }
 
     @Override

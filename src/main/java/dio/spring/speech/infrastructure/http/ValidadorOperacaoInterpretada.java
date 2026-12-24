@@ -1,6 +1,7 @@
-package dio.spring.speech.infrastructure.ai;
+package dio.spring.speech.infrastructure.http;
 
 import dio.spring.speech.domain.RegraDeNegocioException;
+import dio.spring.speech.infrastructure.ai.OperacaoInterpretada;
 import dio.spring.speech.infrastructure.http.request.OperacaoRequest;
 import jakarta.validation.Validator;
 import org.springframework.stereotype.Component;

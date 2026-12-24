@@ -1,7 +1,12 @@
 package dio.spring.speech.infrastructure.ai;
 
+import com.openai.errors.OpenAIException;
+import dio.spring.speech.domain.Tipo;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 @Service
 public class InterpretadorOperacao {
@@ -9,25 +14,13 @@ public class InterpretadorOperacao {
     private static final String INSTRUCOES = """
             Você é um assistente especializado em interpretar
             operações financeiras pessoais.
-
+            
             Extraia uma única operação financeira do texto recebido.
-
+            
             Tipos e categorias permitidos:
-
-            SAIDA:
-            - ALIMENTACAO
-            - TRANSPORTE
-            - LAZER
-            - SAUDE
-            - EDUCACAO
-            - OUTROS
-
-            ENTRADA:
-            - SALARIO
-            - TESOURO_DIRETO
-            - RENDA_FIXA
-            - RENDA_VARIAVEL
-
+            
+            %s
+            
             Regras:
             - Utilize os nomes dos tipos e categorias exatamente
               como foram apresentados.
@@ -51,14 +44,24 @@ public class InterpretadorOperacao {
 
     public InterpretadorOperacao(ChatClient.Builder builder) {
         this.chatClient = builder
-                .defaultSystem(INSTRUCOES)
+                .defaultSystem(INSTRUCOES.formatted(categoriasPermitidas()))
                 .build();
     }
 
+    private static String categoriasPermitidas() {
+        return Arrays.stream(Tipo.values())
+                .map(tipo -> tipo + ": " + String.join(", ", tipo.nomesDasCategorias()))
+                .collect(Collectors.joining("\n"));
+    }
+
     public OperacaoInterpretada interpretar(String texto) {
-        return chatClient.prompt()
-                .user(texto)
-                .call()
-                .entity(OperacaoInterpretada.class);
+        try {
+            return chatClient.prompt()
+                    .user(texto)
+                    .call()
+                    .entity(OperacaoInterpretada.class);
+        } catch (OpenAIException e) {
+            throw new ServicoIaIndisponivelException(e);
+        }
     }
 }

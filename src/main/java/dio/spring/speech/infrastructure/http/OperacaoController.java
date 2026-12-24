@@ -1,14 +1,13 @@
 package dio.spring.speech.infrastructure.http;
 
-import dio.spring.speech.application.*;
+import dio.spring.speech.application.ListarOperacoesUseCase;
+import dio.spring.speech.application.ObterOperacaoPorIdUseCase;
+import dio.spring.speech.application.PersistirOperacaoUseCase;
+import dio.spring.speech.application.input.ListarOperacoesInput;
 import dio.spring.speech.application.input.PersistirOperacaoInput;
 import dio.spring.speech.application.output.OperacaoOutput;
-import dio.spring.speech.domain.Categoria;
 import dio.spring.speech.domain.RegraDeNegocioException;
 import dio.spring.speech.domain.Tipo;
-import dio.spring.speech.infrastructure.ai.InterpretadorOperacao;
-import dio.spring.speech.infrastructure.ai.TranscritorAudio;
-import dio.spring.speech.infrastructure.ai.ValidadorOperacaoInterpretada;
 import dio.spring.speech.infrastructure.http.request.OperacaoRequest;
 import dio.spring.speech.infrastructure.http.response.OperacaoResponse;
 import jakarta.validation.Valid;
@@ -19,7 +18,6 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
 import java.util.UUID;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
@@ -30,32 +28,19 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 public class OperacaoController {
     private final PersistirOperacaoUseCase persistirOperacaoUseCase;
     private final ListarOperacoesUseCase listarOperacoesUseCase;
-    private final ListarOperacoesPorTipoUseCase listarOperacoesPorTipoUseCase;
-    private final ListarOperacoesPorCategoriaUseCase listarOperacoesPorCategoriaUseCase;
     private final ObterOperacaoPorIdUseCase obterOperacaoPorIdUseCase;
-    private final TranscritorAudio transcritor;
-    private final InterpretadorOperacao interpretador;
-    private final ValidadorOperacaoInterpretada validador;
+    private final PreparadorOperacaoPorAudio preparador;
 
     public OperacaoController(
             PersistirOperacaoUseCase persistirOperacaoUseCase,
             ListarOperacoesUseCase listarOperacoesUseCase,
-            ListarOperacoesPorTipoUseCase listarOperacoesPorTipoUseCase,
-            ListarOperacoesPorCategoriaUseCase listarOperacoesPorCategoriaUseCase,
             ObterOperacaoPorIdUseCase obterOperacaoPorIdUseCase,
-            TranscritorAudio transcritor,
-            InterpretadorOperacao interpretador,
-            ValidadorOperacaoInterpretada validador
+            PreparadorOperacaoPorAudio preparador
     ) {
         this.persistirOperacaoUseCase = persistirOperacaoUseCase;
         this.listarOperacoesUseCase = listarOperacoesUseCase;
-        this.listarOperacoesPorTipoUseCase = listarOperacoesPorTipoUseCase;
-        this.listarOperacoesPorCategoriaUseCase =
-                listarOperacoesPorCategoriaUseCase;
         this.obterOperacaoPorIdUseCase = obterOperacaoPorIdUseCase;
-        this.transcritor = transcritor;
-        this.interpretador = interpretador;
-        this.validador = validador;
+        this.preparador = preparador;
     }
 
     @PostMapping
@@ -78,17 +63,7 @@ public class OperacaoController {
             );
         }
 
-        String texto = transcritor.transcrever(arquivo.getResource());
-
-        if (texto == null || texto.isBlank()) {
-            throw new RegraDeNegocioException(
-                    "Não foi possível identificar uma fala no áudio."
-            );
-        }
-
-        var operacao = interpretador.interpretar(texto);
-
-        var requisicao = validador.validar(operacao);
+        var requisicao = preparador.preparar(arquivo.getResource());
 
         return persistir(requisicao);
     }
@@ -102,29 +77,20 @@ public class OperacaoController {
     @GetMapping
     public CollectionModel<EntityModel<OperacaoResponse>> listar(
             @RequestParam(required = false) Tipo tipo,
-            @RequestParam(required = false) String categoria) {
+            @RequestParam(required = false) String categoria
+    ) {
+        var input = new ListarOperacoesInput(tipo, categoria);
 
-        List<OperacaoOutput> outputs;
-
-        if (categoria != null) {
-            Categoria cat = Categoria.porNome(categoria);
-            if (tipo != null && !tipo.eDoTipo(cat)) {
-                throw new RegraDeNegocioException(categoria + " não é categoria válida para " + tipo);
-            }
-            outputs = listarOperacoesPorCategoriaUseCase.executar(cat);
-        } else if (tipo != null) {
-            outputs = listarOperacoesPorTipoUseCase.executar(tipo);
-        } else {
-            outputs = listarOperacoesUseCase.executar();
-        }
-
-        List<EntityModel<OperacaoResponse>> modelos = outputs.stream()
+        var modelos = listarOperacoesUseCase.executar(input).stream()
                 .map(this::gerarLinks)
                 .toList();
 
         return CollectionModel.of(
                 modelos,
-                linkTo(methodOn(OperacaoController.class).listar(tipo, categoria)).withSelfRel()
+                linkTo(
+                        methodOn(OperacaoController.class)
+                                .listar(tipo, categoria)
+                ).withSelfRel()
         );
     }
 
