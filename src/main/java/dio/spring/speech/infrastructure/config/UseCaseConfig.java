@@ -1,5 +1,6 @@
 package dio.spring.speech.infrastructure.config;
 
+import dio.spring.speech.application.ConsultarSaldoUseCase;
 import dio.spring.speech.application.ListarOperacoesUseCase;
 import dio.spring.speech.application.ObterOperacaoPorIdUseCase;
 import dio.spring.speech.application.PersistirOperacaoUseCase;
@@ -23,5 +24,10 @@ public class UseCaseConfig {
     @Bean
     public ObterOperacaoPorIdUseCase obterOperacaoPorIdUseCase(OperacaoRepository operacaoRepository) {
         return new ObterOperacaoPorIdUseCase(operacaoRepository);
+    }
+
+    @Bean
+    public ConsultarSaldoUseCase consultarSaldoUseCase(OperacaoRepository repository) {
+        return new ConsultarSaldoUseCase(repository);
     }
 }

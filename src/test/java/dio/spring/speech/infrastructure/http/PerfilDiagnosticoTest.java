@@ -1,5 +1,7 @@
 package dio.spring.speech.infrastructure.http;
 
+import dio.spring.speech.application.ConsultarSaldoUseCase;
+import dio.spring.speech.infrastructure.ai.NarradorSaldo;
 import dio.spring.speech.application.ListarOperacoesUseCase;
 import dio.spring.speech.application.ObterOperacaoPorIdUseCase;
 import dio.spring.speech.application.PersistirOperacaoUseCase;
@@ -27,9 +29,20 @@ class PerfilDiagnosticoTest {
     @Import({
             AudioController.class,
             InterpretacaoController.class,
+            SaldoController.class,
             OperacaoController.class
     })
     static class Config {
+        @Bean
+        ConsultarSaldoUseCase consultarSaldo() {
+            return mock(ConsultarSaldoUseCase.class);
+        }
+
+        @Bean
+        NarradorSaldo narradorSaldo() {
+            return mock(NarradorSaldo.class);
+        }
+
 
         @Bean
         TranscritorAudio transcritor() {
@@ -107,6 +120,7 @@ class PerfilDiagnosticoTest {
                     .collect(Collectors.toSet());
 
             assertAll(
+                    () -> assertTrue(rotas.contains("GET /saldo")),
                     () -> assertEquals(
                             habilitado,
                             rotas.contains("POST /audios/transcrever")
