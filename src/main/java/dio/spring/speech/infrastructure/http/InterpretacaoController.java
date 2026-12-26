@@ -3,12 +3,14 @@ package dio.spring.speech.infrastructure.http;
 import dio.spring.speech.domain.RegraDeNegocioException;
 import dio.spring.speech.infrastructure.ai.InterpretadorOperacao;
 import dio.spring.speech.infrastructure.ai.OperacaoInterpretada;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Profile("diagnostico")
 @RestController
 @RequestMapping("/interpretacoes")
 public class InterpretacaoController {

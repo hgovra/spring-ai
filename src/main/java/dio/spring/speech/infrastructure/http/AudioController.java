@@ -2,10 +2,12 @@ package dio.spring.speech.infrastructure.http;
 
 import dio.spring.speech.domain.RegraDeNegocioException;
 import dio.spring.speech.infrastructure.ai.TranscritorAudio;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+@Profile("diagnostico")
 @RestController
 @RequestMapping("/audios")
 public class AudioController {
