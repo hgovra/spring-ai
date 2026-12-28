@@ -3,11 +3,8 @@ package dio.spring.speech.infrastructure.http;
 import dio.spring.speech.domain.OperacaoNaoEncontradaException;
 import dio.spring.speech.domain.RegraDeNegocioException;
 import dio.spring.speech.infrastructure.ai.ServicoIaIndisponivelException;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.ProblemDetail;
-import org.springframework.http.ResponseEntity;
+import org.jspecify.annotations.NonNull;
+import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -38,7 +35,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ServicoIaIndisponivelException.class)
     public ProblemDetail tratarFalhaIa(ServicoIaIndisponivelException e) {
-        logger.error("Falha na chamada à OpenAI", e);
+        logger.error("Falha no serviço de IA", e);
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.SERVICE_UNAVAILABLE,
                 "O serviço de IA está indisponível. Tente novamente mais tarde.");
@@ -46,8 +43,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-
+            MethodArgumentNotValidException e,
+            @NonNull HttpHeaders headers,
+            @NonNull HttpStatusCode status,
+            @NonNull WebRequest request
+    ) {
         List<CampoInvalido> campos = e.getBindingResult().getFieldErrors().stream()
                 .map(erro -> new CampoInvalido(erro.getField(), erro.getDefaultMessage()))
                 .toList();

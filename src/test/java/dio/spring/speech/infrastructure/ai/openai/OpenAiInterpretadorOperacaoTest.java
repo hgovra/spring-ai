@@ -1,6 +1,7 @@
-package dio.spring.speech.infrastructure.ai;
+package dio.spring.speech.infrastructure.ai.openai;
 
 import com.openai.errors.OpenAIIoException;
+import dio.spring.speech.infrastructure.ai.ServicoIaIndisponivelException;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
@@ -12,7 +13,7 @@ import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class InterpretadorOperacaoTest {
+class OpenAiInterpretadorOperacaoTest {
 
     @Test
     void falhaDeConexaoPreservaCausa() {
@@ -21,7 +22,7 @@ class InterpretadorOperacaoTest {
         when(modelo.getOptions())
                 .thenReturn(ChatOptions.builder().build());
 
-        var interpretador = new InterpretadorOperacao(
+        var interpretador = new OpenAiInterpretadorOperacao(
                 ChatClient.builder(modelo)
         );
 

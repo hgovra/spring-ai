@@ -1,8 +1,9 @@
-package dio.spring.speech.infrastructure.ai;
+package dio.spring.speech.infrastructure.ai.openai;
 
 import com.openai.errors.BadRequestException;
 import com.openai.errors.OpenAIIoException;
 import dio.spring.speech.domain.RegraDeNegocioException;
+import dio.spring.speech.infrastructure.ai.ServicoIaIndisponivelException;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.audio.transcription.TranscriptionModel;
 import org.springframework.core.io.ByteArrayResource;
@@ -12,10 +13,10 @@ import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class TranscritorAudioTest {
+class OpenAiTranscritorAudioTest {
 
     private final TranscriptionModel modelo = mock(TranscriptionModel.class);
-    private final TranscritorAudio transcritor = new TranscritorAudio(modelo);
+    private final OpenAiTranscritorAudio transcritor = new OpenAiTranscritorAudio(modelo);
     private final ByteArrayResource audio = new ByteArrayResource(new byte[]{1});
 
     @Test
