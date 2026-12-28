@@ -1,4 +1,4 @@
-# Orçamento por voz com Spring AI
+# Controle financeiro por voz com Spring AI
 
 API REST de finanças pessoais que registra entradas e saídas a partir de comandos de voz e responde o saldo em áudio.
 
@@ -288,14 +288,16 @@ Eles cobrem os endpoints, os cenários de falha da IA, a frase do saldo por exte
 - A API não tem autenticação e foi feita para uso local. Publicada assim, qualquer pessoa poderia consumir os créditos da OpenAI.
 - Cada áudio deve conter uma única operação.
 - Por voz, só é possível criar operações. A listagem e o saldo usam rotas próprias.
-- O saldo considera todas as operações, sem filtro por período.
+- O saldo considera todas as operações, sem filtro por tipo, categoria ou período.
 - A listagem não tem paginação.
 
 ## O que aprendi
 
-- Optei por utilizar **Structured Output** no lugar de **Tool Calling** pois esta solução, além de atender melhor ao requisito de salvar operações com dados devidamente formatados no banco de dados, é mais econômica no uso dos fundos disponíveis para a API.
+- Expandi o projeto para cadastrar tanto despesas quanto recebimento de valores. Cada tipo de operação possui um conjunto próprio e distinto de categorias que a aplicação tentará preencher automaticamente com ajuda do modelo, ou lançar erro caso não seja possível.
+- Optei por utilizar **Structured Output** no lugar de **Tool Calling**, pois esta solução, além de atender melhor ao requisito de salvar operações com dados devidamente formatados no banco de dados, é mais econômica no uso dos fundos disponíveis para a API.
 - Da mesma forma, passar para o modelo de geração de áudio a **String** da frase já devidamente construída no Java tende a gerar respostas mais previsíveis e diminui o gasto de créditos da API, embora a resposta ainda precise ser validada no retorno.
 - A implementação de classes específicas da OpenAI foi desacoplada para uma camada própria, a fim de permitir futuras implementações de modelos adicionais de forma mais simples.
 - Os modelos utilizados pelo professor serão descontinuados pela OpenAI no começo de 2027. Utilizei outros da mesma provedora no lugar.
-- Todos os erros possíveis foram tratados, incluindo os específicos da fornecedora OpenAI.
+- Todos os erros possíveis foram tratados, incluindo os específicos da fornecedora dos modelos.
 - Os valores monetários foram todos tratados como **BigDecimal**, que é uma implementação plenamente funcional com MySQL e que, neste projeto, não precisa ser enviada para um Front-End executando operações matemáticas com JavaScript.
+- A cobertura de **testes unitários** é de 95%. Não foram implementados testes de integração para este projeto.
