@@ -4,7 +4,7 @@ API REST de finanças pessoais que registra entradas e saídas a partir de coman
 
 Você envia uma gravação dizendo "gastei quarenta e dois reais no almoço". A API transcreve o áudio, identifica o tipo, a categoria, a descrição e o valor, valida esses dados e salva a operação no banco.
 
-Projeto desenvolvido para o desafio final de Spring AI da [trilha de Spring Boot da DIO](https://github.com/digitalinnovationone/dio-spring-boot-learning-track).
+Projeto desenvolvido para o desafio final de Spring AI do bootcamp [Itaú - Java com Inteligência Artificial](https://web.dio.me/track/itau-java-com-inteligencia-artificial) da DIO.
 
 ## Sumário
 
@@ -23,7 +23,7 @@ Projeto desenvolvido para o desafio final de Spring AI da [trilha de Spring Boot
 
 - Registrar uma operação enviando um arquivo de áudio
 - Registrar uma operação enviando JSON, sem usar IA
-- Listar operações, com filtros por tipo e categoria
+- Listar operações, com filtros opcionais por tipo e categoria
 - Consultar uma operação pelo ID
 - Ouvir o saldo atual em um arquivo MP3
 
@@ -36,7 +36,6 @@ Projeto desenvolvido para o desafio final de Spring AI da [trilha de Spring Boot
 | Spring AI 2.1 | Integração com os modelos da OpenAI |
 | Spring Data JPA e MySQL | Persistência |
 | Spring HATEOAS | Links nas respostas |
-| Bean Validation | Validação dos dados recebidos e interpretados |
 | Docker Compose | Banco de dados local |
 | JUnit e H2 | Testes automatizados |
 
@@ -293,11 +292,12 @@ Eles cobrem os endpoints, os cenários de falha da IA, a frase do saldo por exte
 
 ## O que aprendi
 
-- Expandi o projeto para cadastrar tanto despesas quanto recebimento de valores. Cada tipo de operação possui um conjunto próprio e distinto de categorias que a aplicação tentará preencher automaticamente com ajuda do modelo, ou lançar erro caso não seja possível.
+- Expandi o projeto para cadastrar tanto despesas quanto recebimento de valores. Cada tipo de operação possui um conjunto próprio e distinto de categorias que a aplicação tentará preencher automaticamente com ajuda do modelo, ou lançar erro caso não seja possível. Na consulta de saldo, as receitas são somadas e as despesas subtraídas, e o resultado é retornado tanto em texto quanto em áudio, em um texto natural, não em frases mecânicas como "seu saldo é cinquenta reais negativos".
 - Optei por utilizar **Structured Output** no lugar de **Tool Calling**, pois esta solução, além de atender melhor ao requisito de salvar operações com dados devidamente formatados no banco de dados, é mais econômica no uso dos fundos disponíveis para a API.
 - Da mesma forma, passar para o modelo de geração de áudio a **String** da frase já devidamente construída no Java tende a gerar respostas mais previsíveis e diminui o gasto de créditos da API, embora a resposta ainda precise ser validada no retorno.
 - A implementação de classes específicas da OpenAI foi desacoplada para uma camada própria, a fim de permitir futuras implementações de modelos adicionais de forma mais simples.
 - Os modelos utilizados pelo professor serão descontinuados pela OpenAI no começo de 2027. Utilizei outros da mesma provedora no lugar.
 - Todos os erros possíveis foram tratados, incluindo os específicos da fornecedora dos modelos.
 - Os valores monetários foram todos tratados como **BigDecimal**, que é uma implementação plenamente funcional com MySQL e que, neste projeto, não precisa ser enviada para um Front-End executando operações matemáticas com JavaScript.
+- Como exercício em boas práticas, implementei **HATEOAS** nas respostas em JSON, facilitando a navegação entre os recursos da API.
 - A cobertura de **testes unitários** é de 95%. Não foram implementados testes de integração para este projeto.
